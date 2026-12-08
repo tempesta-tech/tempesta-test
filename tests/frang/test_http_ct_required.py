@@ -8,7 +8,7 @@ __license__ = "GPL2"
 
 
 class FrangHttpCtRequiredTestCase(FrangTestCase):
-    error = "frang: Content-Type header field for"
+    error = "frang: Content-Type header field is missed"
 
     async def test_content_type_set_ok(self):
         """Test with valid header `Content-type`."""

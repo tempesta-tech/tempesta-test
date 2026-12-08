@@ -75,7 +75,7 @@ http {
 }
 """
 
-BODY_TIMEOUT_WARNING = "Warning: frang: client body timeout exceeded"
+BODY_TIMEOUT_WARNING = "frang: client body timeout exceeded"
 
 
 class TestSlowHttpDDoS(tester.TempestaTest):
@@ -120,7 +120,7 @@ class TestSlowHttpDDoS(tester.TempestaTest):
 listen 80 proto=http;
 listen 443 proto=h2,https;
 
-access_log dmesg;
+access_log dmesg no_req_log;
 keepalive_timeout 15;
 
 frang_limits {{

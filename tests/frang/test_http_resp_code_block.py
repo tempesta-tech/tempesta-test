@@ -86,7 +86,7 @@ class TestRespCodeBlockOneClient(FrangTestCase):
     uri_404 = "/uri1"
     uri_405 = "/uri3"
 
-    warning = "frang: http_resp_code_block limit exceeded for"
+    warning = "frang: http_resp_code_block limit"
 
     async def set_frang_config_no_shc(self, frang_config: str):
         await self.set_frang_config(frang_config + "\nhttp_strict_host_checking false;")
@@ -206,10 +206,11 @@ class TestRespCodeBlock(FrangTestCase):
 
     backends = [NGINX_CONFIG]
 
-    warning = "frang: http_resp_code_block limit exceeded for"
+    warning = "frang: http_resp_code_block limit"
 
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 listen 80;
 listen 443 proto=h2;
 server ${server_ip}:8000;

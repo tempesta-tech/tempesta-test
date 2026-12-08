@@ -12,8 +12,8 @@ __author__ = "Tempesta Technologies, Inc."
 __copyright__ = "Copyright (C) 2022-2025 Tempesta Technologies, Inc."
 __license__ = "GPL2"
 
-ERROR_MSG_RATE = "Warning: frang: request rate exceeded"
-ERROR_MSG_BURST = "Warning: frang: requests burst exceeded"
+ERROR_MSG_RATE = "frang: request rate exceeded"
+ERROR_MSG_BURST = "frang: request burst exceeded"
 
 HTTP1_REQUEST = DeproxyClient.create_request(method="GET", uri="/", headers=[])
 HTTP2_REQUEST = DeproxyClientH2.create_request(method="GET", uri="/", headers=[])
@@ -105,6 +105,7 @@ HTTP2_CLIENTS = [
 class TestFrangRequest(FrangTestCase, asserts.Sniffer):
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 frang_limits {
     %(frang_config)s;
     ip_block 0;

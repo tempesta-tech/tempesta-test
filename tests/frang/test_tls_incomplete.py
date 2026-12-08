@@ -10,7 +10,7 @@ __author__ = "Tempesta Technologies, Inc."
 __copyright__ = "Copyright (C) 2022 Tempesta Technologies, Inc."
 __license__ = "GPL2"
 
-ERROR_INCOMP_CONN = "Warning: frang: incomplete TLS connections rate exceeded"
+ERROR_INCOMP_CONN = "frang: incomplete TLS connections rate exceeded"
 
 
 class FrangTlsIncompleteTestCase(FrangTestCase):
@@ -32,6 +32,7 @@ class FrangTlsIncompleteTestCase(FrangTestCase):
 
     tempesta = {
         "config": """
+            access_log dmesg no_req_log;
             frang_limits {
                 tls_incomplete_connection_rate 4;
             }

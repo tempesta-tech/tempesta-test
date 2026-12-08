@@ -48,6 +48,7 @@ class TestDefaultConfig(tester.TempestaTest):
 
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 listen 80 proto=http;
 listen 443 proto=h2;
 server ${server_ip}:8000;
@@ -93,7 +94,7 @@ block_action error reply;
 
         await client.wait_for_response(30)
         self.assertEqual(client.last_response.status, "403")
-        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP body length exceeded for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP body length exceeded"))
 
     @unlimited_rate_on_tempesta_node
     async def test_http_strict_host_checking(self):
@@ -113,7 +114,7 @@ block_action error reply;
             expected_status_code="403",
         )
         self.assertTrue(
-            await self.loggers.dmesg.find("frang: Request :authority differs from Host for")
+            await self.loggers.dmesg.find("frang: request :authority differs from Host header")
         )
 
     @unlimited_rate_on_tempesta_node
@@ -130,7 +131,9 @@ block_action error reply;
             request=client.create_request(method="POST", headers=[]),
             expected_status_code="200",
         )
-        self.assertFalse(await self.loggers.dmesg.find("frang: Content-Type header field for"))
+        self.assertFalse(
+            await self.loggers.dmesg.find("frang: Content-Type header field is missed")
+        )
 
     @unlimited_rate_on_tempesta_node
     async def test_http_trailer_split_allowed(self):
@@ -194,9 +197,7 @@ block_action error reply;
         await client.stop()
 
         self.assertTrue(
-            await self.loggers.dmesg.find(
-                "frang: connections max num. exceeded for", amount_positive
-            )
+            await self.loggers.dmesg.find("frang: connections max num. exceeded", amount_positive)
         )
         self.assertGreater(client.statuses[200], 0)
 
@@ -216,7 +217,7 @@ block_action error reply;
             ),
             expected_status_code="403",
         )
-        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP headers count exceeded for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP headers count exceeded"))
 
     @unlimited_rate_on_tempesta_node
     async def test_ip_block(self):
@@ -277,6 +278,7 @@ class TestOverridingInheritance(tester.TempestaTest):
 
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 cache 2;
 listen 80;
 listen 443 proto=h2;
@@ -321,7 +323,7 @@ block_action error reply;
         await client.send_request(
             client.create_request(method="POST", headers=[("x-my-xdr", "a" * 150)]), "403"
         )
-        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP header length exceeded for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP header length exceeded"))
 
     @marks.Parameterize.expand(
         [
@@ -371,7 +373,7 @@ block_action error reply;
             client.create_request(authority="vh1", method="GET", headers=[("x-my-xdr", "a" * 150)])
         )
         await client.wait_for_connection_close()
-        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP header length exceeded for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP header length exceeded"))
         self.assertTrue(await self.loggers.dmesg.find("Warning: block client"))
 
         another_client = self.get_client("another-ip")
@@ -383,7 +385,7 @@ block_action error reply;
         await another_client.wait_for_connection_close()
         self.assertTrue(
             await self.loggers.dmesg.find(
-                "frang: HTTP header length exceeded for", cond=amount_equals(2)
+                "frang: HTTP header length exceeded", cond=amount_equals(2)
             )
         )
         self.assertTrue(
@@ -419,7 +421,7 @@ block_action error reply;
             client.create_request(authority="vh1", method="GET", headers=[("x-my-xdr", "a" * 150)])
         )
         await client.wait_for_connection_close()
-        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP header length exceeded for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP header length exceeded"))
         self.assertTrue(await self.loggers.dmesg.find("Warning: block client"))
         await asyncio.sleep(2)
         await client.restart()
@@ -460,7 +462,7 @@ block_action error reply;
         client = self.get_client("deproxy")
 
         await client.send_request(client.create_request(method="GET", headers=[]), "403")
-        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method"))
 
     @marks.Parameterize.expand(
         [
@@ -560,7 +562,7 @@ block_action error reply;
         await client.send_request(
             client.create_request(method="GET", uri="/vhost_1", headers=[]), "403"
         )
-        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method"))
 
     @unlimited_rate_on_tempesta_node
     async def test_inheritance_global_to_location(self):
@@ -580,7 +582,7 @@ block_action error reply;
         await client.send_request(
             client.create_request(method="GET", uri="/vhost_1", headers=[]), "403"
         )
-        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method"))
 
     @unlimited_rate_on_tempesta_node
     async def test_inheritance_vhost_to_location_limits_after_location(self):
@@ -608,13 +610,11 @@ block_action error reply;
             client.create_request(method="GET", uri="/vhost_1", headers=[]), "200"
         )
         self.loggers.dmesg.update()
-        self.assertEqual(
-            0, len(self.loggers.dmesg.log_findall("frang: restricted HTTP method for"))
-        )
+        self.assertEqual(0, len(self.loggers.dmesg.log_findall("frang: restricted HTTP method")))
 
         # request to vhost vhost_1 with http_methods post put (vhost limits and default location)
         await client.send_request(client.create_request(method="HEAD", uri="/", headers=[]), "403")
-        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method"))
 
     @marks.Parameterize.expand(
         [
@@ -724,13 +724,13 @@ block_action error reply;
         await client.send_request(
             client.create_request(method="GET", uri="/vhost_1", headers=[]), "403"
         )
-        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method"))
 
     async def _test_not_override_http_methods(self):
         client = self.get_client("deproxy")
         await client.start()
         await client.send_request(client.create_request(method="GET", headers=[]), "403")
-        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: restricted HTTP method"))
 
     async def _test_not_override_concurrent_tcp_connections(self):
         client = self.get_client("deproxy")
@@ -747,7 +747,7 @@ block_action error reply;
         await client.wait_for_response()
         await client_1.wait_for_connection_close()
 
-        self.assertTrue(await self.loggers.dmesg.find("frang: connections max num. exceeded for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: connections max num. exceeded"))
         self.assertEqual(1, len(client.responses) + len(client_1.responses))
 
     async def _test_not_override_http_body_len_0(self):
@@ -757,21 +757,21 @@ block_action error reply;
             f"POST /1234 HTTP/1.1\r\nHost: localhost\r\nContent-Length: 1000\r\n\r\n{'x' * 1000}"
         )
         await client.send_request(request, "200")
-        self.assertFalse(await self.loggers.dmesg.find("frang: HTTP body length exceeded for"))
+        self.assertFalse(await self.loggers.dmesg.find("frang: HTTP body length exceeded"))
 
     async def _test_not_override_http_body_len_1(self):
         client = self.get_client("deproxy_http")
         await client.start()
         request = f"POST /1234 HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2\r\n\r\n{'x' * 2}"
         await client.send_request(request, "403")
-        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP body length exceeded for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: HTTP body length exceeded"))
 
     async def _test_not_override_http_body_len_2(self):
         client = self.get_client("deproxy_http")
         await client.start()
         request = f"POST /1234 HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2\r\n\r\n{'x' * 2}"
         await client.send_request(request, "200")
-        self.assertFalse(await self.loggers.dmesg.find("frang: HTTP body length exceeded for"))
+        self.assertFalse(await self.loggers.dmesg.find("frang: HTTP body length exceeded"))
 
     async def _test_not_override_http_resp_code_block_1(self):
         client = self.get_client("deproxy")
@@ -780,9 +780,7 @@ block_action error reply;
         client.make_request(client.create_request(method="GET", headers=[]))
         client.make_request(client.create_request(method="GET", headers=[]))
         await client.wait_for_response(5)
-        self.assertFalse(
-            await self.loggers.dmesg.find("frang: http_resp_code_block limit exceeded for")
-        )
+        self.assertFalse(await self.loggers.dmesg.find("frang: http_resp_code_block limit"))
 
     async def _test_not_override_http_resp_code_block_2(self):
         client = self.get_client("deproxy")
@@ -790,9 +788,7 @@ block_action error reply;
         client.make_request(client.create_request(method="GET", headers=[]))
         client.make_request(client.create_request(method="GET", headers=[]))
         await client.wait_for_response(5)
-        self.assertTrue(
-            await self.loggers.dmesg.find("frang: http_resp_code_block limit exceeded for")
-        )
+        self.assertTrue(await self.loggers.dmesg.find("frang: http_resp_code_block limit"))
         self.assertEqual(len(client.responses), 2)
 
     @marks.Parameterize.expand(
@@ -928,7 +924,7 @@ block_action error reply;
         client = self.get_client("deproxy")
         await client.start()
         await client.send_request(client.create_request(method="GET", headers=[]), "200")
-        self.assertFalse(await self.loggers.dmesg.find("frang: restricted HTTP method for"))
+        self.assertFalse(await self.loggers.dmesg.find("frang: restricted HTTP method"))
 
     async def _test_override_ct_vals_after_reload(self):
         client = self.get_client("deproxy")
@@ -936,14 +932,14 @@ block_action error reply;
         await client.send_request(
             client.create_request(method="POST", headers=[("content-type", "text/html")]), "200"
         )
-        self.assertFalse(await self.loggers.dmesg.find("frang: restricted Content-Type for"))
+        self.assertFalse(await self.loggers.dmesg.find("frang: restricted Content-Type"))
         await client.send_request(
             client.create_request(
                 method="POST", authority="tests.com", headers=[("content-type", "text/html")]
             ),
             "403",
         )
-        self.assertTrue(await self.loggers.dmesg.find("frang: restricted Content-Type for"))
+        self.assertTrue(await self.loggers.dmesg.find("frang: restricted Content-Type"))
 
     @marks.Parameterize.expand(
         [

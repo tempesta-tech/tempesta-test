@@ -8,7 +8,7 @@ __license__ = "GPL2"
 
 
 class FrangHttpCtValsTestCase(FrangTestCase):
-    error = "frang: restricted Content-Type for"
+    error = "frang: restricted Content-Type"
 
     async def test_content_vals_set_ok(self):
         """Test with valid header `Content-type`."""
@@ -61,7 +61,7 @@ class FrangHttpCtValsTestCase(FrangTestCase):
             disable_hshc=True,
         )
         await self.check_response(
-            client, status_code="403", warning_msg="frang: Content-Type header field for"
+            client, status_code="403", warning_msg="frang: Content-Type header field is missed"
         )
 
     async def test_default_http_ct_vals(self):
@@ -132,7 +132,7 @@ class FrangHttpCtValsH2(H2Config, FrangHttpCtValsTestCase):
             disable_hshc=True,
         )
         await self.check_response(
-            client, status_code="403", warning_msg="frang: Content-Type header field for"
+            client, status_code="403", warning_msg="frang: Content-Type header field is missed"
         )
 
     async def test_default_http_ct_vals(self):

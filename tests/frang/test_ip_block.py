@@ -66,6 +66,7 @@ class FrangIpBlockMsg(FrangIpBlockBase):
 
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 frang_limits {
     %(frang_config)s
 }
@@ -199,6 +200,7 @@ class FrangIpBlockConn(FrangIpBlockBase):
 
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 frang_limits {
     %(frang_config)s
 }
@@ -208,7 +210,7 @@ block_action attack drop;
 """,
     }
 
-    warning_msg = "frang: connections max num. exceeded for"
+    warning_msg = "frang: connections max num. exceeded"
 
     REQ = "GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"
 

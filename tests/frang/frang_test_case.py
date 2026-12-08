@@ -37,6 +37,7 @@ class FrangTestCase(tester.TempestaTest):
 
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 cache 0;
 listen 80;
 listen 81;

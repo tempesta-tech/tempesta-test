@@ -14,7 +14,7 @@ from hyperframe.frame import HeadersFrame
 from framework.test_suite import marks
 from tests.frang.frang_test_case import FrangTestCase, H2Config
 
-ERROR = "Warning: frang: HTTP headers count exceeded for"
+ERROR = "frang: HTTP headers count exceeded"
 
 
 class FrangHttpHeaderCountTestCase(FrangTestCase):

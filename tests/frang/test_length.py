@@ -23,7 +23,7 @@ class FrangLengthTestCase(FrangTestCase):
             requests=["POST /123456789 HTTP/1.1\r\nHost: localhost\r\n\r\n"],
         )
         await self.check_response(
-            client, status_code="403", warning_msg="frang: HTTP URI length exceeded for"
+            client, status_code="403", warning_msg="frang: HTTP URI length exceeded"
         )
 
     async def test_uri_len_without_reaching_the_limit(self):
@@ -37,7 +37,7 @@ class FrangLengthTestCase(FrangTestCase):
             frang_config="http_uri_len 5;", requests=["POST / HTTP/1.1\r\nHost: localhost\r\n\r\n"]
         )
         await self.check_response(
-            client, status_code="200", warning_msg="frang: HTTP URI length exceeded for"
+            client, status_code="200", warning_msg="frang: HTTP URI length exceeded"
         )
 
     async def test_uri_len_on_the_limit(self):
@@ -52,7 +52,7 @@ class FrangLengthTestCase(FrangTestCase):
             requests=["POST /1234 HTTP/1.1\r\nHost: localhost\r\n\r\n"],
         )
         await self.check_response(
-            client, status_code="200", warning_msg="frang: HTTP URI length exceeded for"
+            client, status_code="200", warning_msg="frang: HTTP URI length exceeded"
         )
 
     async def test_http_hdr_len(self):
@@ -69,7 +69,7 @@ class FrangLengthTestCase(FrangTestCase):
         await self.check_response(
             client,
             status_code="403",
-            warning_msg="frang: HTTP (in-progress )?header length exceeded for",
+            warning_msg="frang: HTTP header length exceeded",
         )
 
     async def test_http_hdr_len_without_reaching_the_limit(self):
@@ -86,7 +86,7 @@ class FrangLengthTestCase(FrangTestCase):
         await self.check_response(
             client,
             status_code="200",
-            warning_msg="frang: HTTP (in-progress )?header length exceeded for",
+            warning_msg="frang: HTTP header length exceeded",
         )
 
     async def test_http_hdr_len_without_reaching_the_limit_2(self):
@@ -103,7 +103,7 @@ class FrangLengthTestCase(FrangTestCase):
         await self.check_response(
             client,
             status_code="200",
-            warning_msg="frang: HTTP (in-progress )?header length exceeded for",
+            warning_msg="frang: HTTP header length exceeded",
         )
 
     async def test_body_len(self):
@@ -120,7 +120,7 @@ class FrangLengthTestCase(FrangTestCase):
             ],
         )
         await self.check_response(
-            client, status_code="403", warning_msg="frang: HTTP body length exceeded for"
+            client, status_code="403", warning_msg="frang: HTTP body length exceeded"
         )
 
     async def test_body_len_without_reaching_the_limit_zero_len(self):
@@ -135,7 +135,7 @@ class FrangLengthTestCase(FrangTestCase):
             requests=[f"POST /1234 HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\n\r\n"],
         )
         await self.check_response(
-            client, status_code="200", warning_msg="frang: HTTP body length exceeded for"
+            client, status_code="200", warning_msg="frang: HTTP body length exceeded"
         )
 
     async def test_body_len_without_reaching_the_limit(self):
@@ -152,7 +152,7 @@ class FrangLengthTestCase(FrangTestCase):
             ],
         )
         await self.check_response(
-            client, status_code="200", warning_msg="frang: HTTP body length exceeded for"
+            client, status_code="200", warning_msg="frang: HTTP body length exceeded"
         )
 
 
@@ -173,7 +173,7 @@ class FrangLengthH2(H2Config, FrangLengthTestCase):
             ],
         )
         await self.check_response(
-            client, status_code="403", warning_msg="frang: HTTP URI length exceeded for"
+            client, status_code="403", warning_msg="frang: HTTP URI length exceeded"
         )
 
     async def test_uri_len_without_reaching_the_limit(self):
@@ -192,7 +192,7 @@ class FrangLengthH2(H2Config, FrangLengthTestCase):
             disable_hshc=True,
         )
         await self.check_response(
-            client, status_code="200", warning_msg="frang: HTTP URI length exceeded for"
+            client, status_code="200", warning_msg="frang: HTTP URI length exceeded"
         )
 
     async def test_uri_len_on_the_limit(self):
@@ -211,7 +211,7 @@ class FrangLengthH2(H2Config, FrangLengthTestCase):
             disable_hshc=True,
         )
         await self.check_response(
-            client, status_code="200", warning_msg="frang: HTTP URI length exceeded for"
+            client, status_code="200", warning_msg="frang: HTTP URI length exceeded"
         )
 
     @marks.Parameterize.expand(
@@ -229,7 +229,7 @@ class FrangLengthH2(H2Config, FrangLengthTestCase):
         await self.check_response(
             client,
             status_code="403",
-            warning_msg="frang: HTTP (in-progress )?header length exceeded for",
+            warning_msg="frang: HTTP header length exceeded",
         )
 
     @marks.Parameterize.expand(
@@ -248,7 +248,7 @@ class FrangLengthH2(H2Config, FrangLengthTestCase):
         await self.check_response(
             client,
             status_code="200",
-            warning_msg="frang: HTTP (in-progress )?header length exceeded for",
+            warning_msg="frang: HTTP header length exceeded",
         )
 
     @marks.Parameterize.expand(
@@ -269,7 +269,7 @@ class FrangLengthH2(H2Config, FrangLengthTestCase):
         await self.check_response(
             client,
             status_code="200",
-            warning_msg="frang: HTTP (in-progress )?header length exceeded for",
+            warning_msg="frang: HTTP header length exceeded",
         )
 
     async def test_body_len(self):
@@ -281,7 +281,7 @@ class FrangLengthH2(H2Config, FrangLengthTestCase):
             requests=[(self.post_request, "x" * 20)],
         )
         await self.check_response(
-            client, status_code="403", warning_msg="frang: HTTP body length exceeded for"
+            client, status_code="403", warning_msg="frang: HTTP body length exceeded"
         )
 
     async def test_body_len_without_reaching_the_limit_zero_len(self):
@@ -294,7 +294,7 @@ class FrangLengthH2(H2Config, FrangLengthTestCase):
             disable_hshc=True,
         )
         await self.check_response(
-            client, status_code="200", warning_msg="frang: HTTP body length exceeded for"
+            client, status_code="200", warning_msg="frang: HTTP body length exceeded"
         )
 
     async def test_body_len_without_reaching_the_limit(self):
@@ -306,5 +306,5 @@ class FrangLengthH2(H2Config, FrangLengthTestCase):
             requests=[(self.post_request, "x" * 10)],
         )
         await self.check_response(
-            client, status_code="200", warning_msg="frang: HTTP body length exceeded for"
+            client, status_code="200", warning_msg="frang: HTTP body length exceeded"
         )

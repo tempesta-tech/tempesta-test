@@ -41,7 +41,7 @@ class ClientBodyTimeout(TestTimeoutBase):
         "te"
     )
     request_segment_2 = "sts"
-    error = "Warning: frang: client body timeout exceeded"
+    error = "frang: client body timeout exceeded"
     frang_config = f"client_body_timeout {TIMEOUT};"
 
     async def test_timeout_ok(self):
@@ -59,7 +59,7 @@ class ClientBodyTimeout(TestTimeoutBase):
 class ClientHeaderTimeout(ClientBodyTimeout):
     request_segment_1 = "POST / HTTP/1.1\r\nHost: debian\r\n"
     request_segment_2 = "Content-Type: text/html\r\nContent-Length: 0\r\n\r\n"
-    error = "Warning: frang: client header timeout exceeded"
+    error = "frang: client header timeout exceeded"
     frang_config = f"client_header_timeout {TIMEOUT};"
 
 
