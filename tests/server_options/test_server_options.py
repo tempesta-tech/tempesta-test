@@ -46,6 +46,7 @@ class TestServerOptionsBase(tester.TempestaTest):
 
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 listen 80;
 listen 443 proto=h2;
 tls_match_any_server_name;

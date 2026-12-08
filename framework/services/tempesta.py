@@ -325,7 +325,7 @@ class Config(object):
                     "user": self._logger_config.user,
                     "password": self._logger_config.password,
                     "db_name": self._logger_config.database,
-                    "table_name": self._logger_config.table,
+                    "access_log_table_name": self._logger_config.table,
                     "max_events": self._logger_config.max_events,
                 },
             }

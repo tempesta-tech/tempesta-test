@@ -6,11 +6,10 @@ __author__ = "Tempesta Technologies, Inc."
 __copyright__ = "Copyright (C) 2022 Tempesta Technologies, Inc."
 __license__ = "GPL2"
 
-WARN_UNKNOWN = "frang: Request authority is unknown"
-WARN_DIFFER = "frang: Request host from absolute URI differs from Host header for"
+WARN_DIFFER = "frang: request host from absolute URI differs from Host header"
 WARN_IP_ADDR = "frang: Host header field contains IP address"
-WARN_HEADER_HOST = "frang: Request :authority differs from Host for"
-WARN_PORT = "Warning: frang: port from host header doesn't match real port"
+WARN_HEADER_HOST = "frang: request :authority differs from Host header"
+WARN_PORT = "frang: port from host header doesn't match real port"
 WARN_PORT_DIFF = "frang: port from host header doesn't match port from uri"
 
 
@@ -205,6 +204,7 @@ class FrangHostRequiredH2TestCase(FrangTestCase):
 
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 frang_limits {
     %(frang_config)s
 }
@@ -333,7 +333,7 @@ block_action error reply;
     async def _test(
         self,
         headers: list,
-        expected_warning: str = WARN_UNKNOWN,
+        expected_warning: str,
         status_code: str = "403",
         disable_hshc: bool = False,
     ):

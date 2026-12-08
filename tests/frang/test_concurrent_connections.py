@@ -11,13 +11,13 @@ from framework.helpers.networker import NetWorker
 from framework.test_suite import marks
 from tests.frang.frang_test_case import FrangTestCase
 
-ERROR = "Warning: frang: connections max num. exceeded"
+ERROR = "frang: connections max num. exceeded"
 
 
 class TestConcurrentConnectionsNonTempesta(FrangTestCase):
     tempesta = {
         "config": """
-
+access_log dmesg no_req_log;
 listen 127.0.0.1:80;
 
 frang_limits {
@@ -109,6 +109,7 @@ frang_limits {
 class ConcurrentConnections(FrangTestCase):
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 server ${server_ip}:8000;
 
 frang_limits {

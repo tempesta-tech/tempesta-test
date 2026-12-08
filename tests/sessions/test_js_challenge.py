@@ -662,6 +662,7 @@ class JSChallengeCookieExpiresAndMethodOverride(BaseJSChallenge):
 
     tempesta = {
         "config": f"""
+        access_log dmesg no_req_log;
         server ${{server_ip}}:8000;
 
         listen 80;

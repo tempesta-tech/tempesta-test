@@ -16,7 +16,7 @@ CLIENT = {
 
 
 class HttpHeaderChunkCnt(FrangTestCase):
-    error = "Warning: frang: HTTP header chunk count exceeded"
+    error = "frang: HTTP header chunk count exceeded"
     clients = [CLIENT]
 
     requests = [
@@ -64,7 +64,7 @@ class HttpHeaderChunkCnt(FrangTestCase):
 
 
 class HttpBodyChunkCnt(HttpHeaderChunkCnt):
-    error = "Warning: frang: HTTP body chunk count exceeded"
+    error = "frang: HTTP body chunk count exceeded"
     clients = [CLIENT]
 
     requests = [

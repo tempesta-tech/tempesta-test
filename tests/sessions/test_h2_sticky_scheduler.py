@@ -24,6 +24,7 @@ class H2StickySchedulerTestCase(tester.TempestaTest):
 
     tempesta = {
         "config": """
+            access_log dmesg no_req_log;
             listen ${tempesta_ip}:8765 proto=h2;
 
             srv_group default {

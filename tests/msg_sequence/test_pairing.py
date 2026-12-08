@@ -35,6 +35,7 @@ DEPROXY_CLIENT_H2 = {
 class PairingTest(tester.TempestaTest):
     tempesta = {
         "config": """
+access_log dmesg no_req_log;
 listen 80;
 listen 443 proto=h2;
 

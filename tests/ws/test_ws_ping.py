@@ -449,7 +449,7 @@ class TestWssPipelining(BaseWsPing):
 
     clients = [{"id": "deproxy", "type": "deproxy", "addr": "${tempesta_ip}", "port": "81"}]
 
-    tempesta = {"config": TEMPESTA_CONFIG}
+    tempesta = {"config": "access_log dmesg no_req_log;\n" + TEMPESTA_CONFIG}
 
     request = [
         "GET / HTTP/1.1\r\n"

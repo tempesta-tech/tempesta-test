@@ -291,7 +291,7 @@ class DmesgFinder(BaseTempestaLogger):
 
 
 WARN_GENERIC = "Warning: "
-WARN_SPLIT_ATTACK = "Warning: Paired request missing, HTTP Response Splitting attack?"
+WARN_SPLIT_ATTACK = "Paired request missing, HTTP Response Splitting attack?"
 WARN_RATELIMIT = "net_ratelimit: [d]+ callbacks suppressed"
 
 

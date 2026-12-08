@@ -36,6 +36,7 @@ class TLSMatchHostSni(tester.TempestaTest):
 
     tempesta = {
         "config": """
+            access_log dmesg no_req_log;
             cache 0;
             listen 443 proto=https;
 
@@ -64,7 +65,7 @@ class TLSMatchHostSni(tester.TempestaTest):
         """
     }
 
-    TLS_WARN = "Warning: frang: vhost by SNI doesn't match vhost by authority"
+    TLS_WARN = "frang: vhost by SNI doesn't match vhost by authority"
 
     @dmesg.unlimited_rate_on_tempesta_node
     async def test_host_sni_mismatch(self):

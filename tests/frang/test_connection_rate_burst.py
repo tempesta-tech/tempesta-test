@@ -16,8 +16,8 @@ __author__ = "Tempesta Technologies, Inc."
 __copyright__ = "Copyright (C) 2022 Tempesta Technologies, Inc."
 __license__ = "GPL2"
 
-ERROR = "Warning: frang: new connections {0} exceeded for"
-ERROR_TLS = "Warning: frang: new TLS connections {0} exceeded for"
+ERROR = "frang: new connections {0} exceeded"
+ERROR_TLS = "frang: new TLS connection {0} exceeded"
 
 
 def parse_out(client):
@@ -54,6 +54,7 @@ class TestFrang(FrangTestCase):
 
     tempesta = {
         "config": """
+            access_log dmesg no_req_log;
             frang_limits {
                 %(frang_config)s
             }
@@ -149,6 +150,7 @@ class FrangTlsVsBoth(FrangTestCase):
 
     tempesta = {
         "config": """
+            access_log dmesg no_req_log;
             frang_limits {
                 %(frang_config)s
             }
@@ -224,6 +226,7 @@ class FrangTcpVsBoth(FrangTlsVsBoth):
 
     tempesta = {
         "config": """
+            access_log dmesg no_req_log;
             frang_limits {
                 %(frang_config)s
             }

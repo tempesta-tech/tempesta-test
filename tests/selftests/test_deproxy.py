@@ -303,6 +303,7 @@ server ${server_ip}:8000;
         tempesta = self.get_tempesta()
         tempesta.config.set_defconfig(
             tempesta.config.defconfig
+            + "access_log dmesg no_req_log;\n"
             + f"frang_limits {{ip_block {block_duration}; http_uri_len 4;}}\n"
         )
         klog = dmesg.DmesgFinder(disable_ratelimit=True)

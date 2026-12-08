@@ -8,7 +8,7 @@ from tests.frang.frang_test_case import FrangTestCase, H2Config
 
 WARN = "frang: restricted HTTP method"
 WARN_ERROR = "frang: restricted overridden HTTP method"
-WARN_UNSAFE = "request dropped: unsafe method override:"
+WARN_UNSAFE = "request dropped: unsafe method override"
 
 ACCEPTED_REQUESTS = [
     "POST / HTTP/1.1\r\n" + "Host: tempesta-tech.com\r\n" + "X-HTTP-Method-Override: PUT\r\n\r\n",
